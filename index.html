@@ -633,6 +633,6 @@ window.chgPass=function(){const u=auth.currentUser;if(!u)return;
 if(confirm("إرسال رابط تغيير كلمة المرور إلى "+u.email+"؟"))sendPasswordResetEmail(auth,u.email).then(()=>alert("تم إرسال الرابط إلى بريدك"),()=>alert("تعذر الإرسال، حاول لاحقاً"))};
 const stop=onAuthStateChanged(auth,async u=>{stop();if(u&&!S.me&&await isAdmin()&&!S.me)setAdmin()});
 </script>
-
+<script type="module" src="sync.js"></script>
 </body>
 </html>
