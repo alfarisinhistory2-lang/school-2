@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<title>فحص اتصال Firebase</title>
+<style>
+body{background:#0d0d12;color:#f4f4f8;font-family:Tahoma,Arial,sans-serif;max-width:480px;margin:auto;padding:16px}
+textarea,input,button{box-sizing:border-box;width:100%;font:inherit;border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid #ff6a2b;background:#12121a;color:#fff}
+textarea,input{direction:ltr}
+button{background:#ff6a2b;font-weight:700}
+#out div{background:#12121a;border-radius:10px;padding:10px;margin-bottom:8px}
+</style>
+</head>
+<body translate="no">
+<h2>فحص اتصال Firebase</h2>
+<textarea id="cfg" rows="8" placeholder="الصق firebaseConfig هنا"></textarea>
+<input id="em" type="email" placeholder="البريد المضاف في Authentication">
+<input id="pw" type="password" placeholder="كلمة مروره في Firebase">
+<button id="go">ابدأ الفحص</button>
+<div id="out"></div>
+<script type="module">
+const V="https://www.gstatic.com/firebasejs/10.12.2/";
+const $=i=>document.getElementById(i);
+function log(ok,t){const d=document.createElement("div");d.textContent=(ok?"✅ ":"❌ ")+t;$("out").appendChild(d)}
+$("go").onclick=async()=>{
+$("out").textContent="";$("go").disabled=true;
+try{
+const cfg={};
+for(const m of $("cfg").value.matchAll(/(\w+)["']?\s*:\s*["']([^"']+)["']/g))cfg[m[1]]=m[2];
+if(!cfg.apiKey||!cfg.projectId||!cfg.appId){log(false,"الإعدادات ناقصة: الصق firebaseConfig كاملاً");return}
+const [A,U,F]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+const app=A.getApps()[0]||A.initializeApp(cfg);
+log(true,"تم تحميل Firebase للمشروع "+app.options.projectId);
+try{const c=await U.signInWithEmailAndPassword(U.getAuth(app),$("em").value.trim(),$("pw").value);log(true,"الدخول ناجح. UID: "+c.user.uid)}
+catch(e){log(false,"الدخول: "+e.code)}
+try{await F.getDocFromServer(F.doc(F.getFirestore(app),"test","ping"));log(true,"قاعدة البيانات متصلة والقراءة مسموحة")}
+catch(e){if(e.code=="permission-denied")log(true,"قاعدة البيانات متصلة، وقواعد الحماية تمنع القراءة (وهذا المطلوب الآن)");else log(false,"قاعدة البيانات: "+(e.code||e.message))}
+}catch(e){log(false,"تعذر الفحص: "+e.message)}
+finally{$("go").disabled=false}
+};
+</script>
+</body>
+</html>
