@@ -554,4 +554,45 @@ var t=T(S.tid),mg=S.groups.filter(function(g){return g.t==t.id});
 var sel=S.me.role=="teacher"?"":'<select onchange="S.tid=+this.value;render()">'+S.teachers.map(function(x){return '<option value="'+x.id+'"'+(x.id==t.id?" selected":"")+'>'+x.name+' — '+x.sub+'</option>'}).join("")+'</select>';
 return '<h2>مسار المعلم</h2><div class="row" style="margin-bottom:8px"><span class="mu">'+(S.me.role=="admin"?"معاينة المشرف":"حسابك")+'</span><button class="gh" onclick="logout()">خروج</button></div>'+sel+
 '<div class="card glow" style="text-align:center"><div style="font-size:32px">'+IC[t.sub]+'</div><b style="font-size:18px">'+t.name+'</b><div class="mu">'+t.sub+' • '+stn(t.st)+'</div></div>'+
-'<div class="grid" style="grid-template-columns:1fr 1fr"><div class="card stat"><b>'+mg.length+'</b><span class="mu">مجموعات</span></div><div class="card stat"><b>'+t.items.length+'</b><span class="mu">عناصر المحتو
+'<div class="grid" style="grid-template-columns:1fr 1fr"><div class="card stat"><b>'+mg.length+'</b><span class="mu">مجموعات</span></div><div class="card stat"><b>'+t.items.length+'</b><span class="mu">عناصر المحتوى</span></div></div>'+
+'<h2>أدوات المحتوى</h2>'+toolsGrid()+
+'<h2>مجموعاتي</h2>'+glist(mg)+
+'<h2>محتواي</h2>'+(t.items.length?t.items.map(function(it,i){return '<div class="card row"><span>'+TOOLS[it.k][0]+' '+it.n+'</span><button class="gh" onclick="delItem('+i+')">حذف</button></div>'}).join(""):'<div class="card mu">اضغط على أداة لإضافة عنصر</div>')}
+function addItem(k){var t=T(S.tid),n=prompt("اسم "+TOOLS[k][1]);if(n){t.items.push({k:k,n:n});save();render()}}
+function delItem(i){T(S.tid).items.splice(i,1);save();render()}
+function admin(){
+if(!S.me||S.me.role!="admin")return loginForm("admin");
+var at=S.at||"ov",tabs=[["ov","نظرة عامة"],["tc","المعلمون"],["gr","المجموعات"],["rq","طلبات الانضمام"],["sb","الاشتراكات"],["ad","الإعلانات"],["tl","الأدوات"],["st","الإعدادات"]];
+var h='<div class="row"><h2>مركز المشرف</h2><button class="gh" onclick="logout()">خروج</button></div><div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:10px">'+tabs.map(function(t){return '<button class="'+(at==t[0]?"":"gh")+'" style="white-space:nowrap;padding:8px 14px" onclick="S.at=\''+t[0]+'\';render()">'+t[1]+'</button>'}).join("")+'</div>';
+return h+(at=="ov"?adminOv():at=="tc"?adminTc():at=="gr"?adminGr():at=="tl"?adminTl():at=="ad"?adminAd():at=="sb"?adminSb():at=="rq"?adminRq():at=="id"?adminId():adminSt())}
+function stc(n,l){return '<div class="card stat"><b>'+n+'</b><span class="mu">'+l+'</span></div>'}
+function adminOv(){var act=S.teachers.filter(function(t){return t.on}).length,ls=0,its=0;
+S.units.forEach(function(u){ls+=u.lessons.length});S.teachers.forEach(function(t){its+=t.items.length});
+return '<div class="card glow"><b>المشرف العام</b><div class="mu" style="margin-top:6px;direction:ltr;text-align:right">'+S.adminEmail+'<br>'+S.adminPhone+'</div></div><div class="grid" style="grid-template-columns:repeat(3,1fr)">'+stc(S.teachers.length,"معلمون")+stc(act,"مفعّلون")+stc(S.groups.length,"مجموعات")+stc(S.units.length,"وحدات")+stc(ls,"دروس")+stc(its,"عناصر محتوى")+'</div><h2>المعلمون حسب المرحلة</h2><div class="grid" style="grid-template-columns:repeat(3,1fr)">'+STAGES.map(function(s){return stc(S.teachers.filter(function(t){return t.st==s.k}).length,s.n)}).join("")+'</div>'}
+function adminTc(){
+return '<h2>إضافة معلم</h2><div class="card"><input id="tn" placeholder="اسم المعلم"><input id="ta" placeholder="اسم تطبيق المعلم"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><label style="display:inline-block;padding:8px 14px;border:1px solid var(--ac);border-radius:22px;cursor:pointer">📷 صورة المعلم<input type="file" accept="image/*" style="display:none" onchange="readPh(this)"></label><span id="pv"></span></div><select id="tg" onchange="fillSub()">'+STAGES.map(function(s){return '<option value="'+s.k+'">'+s.n+'</option>'}).join("")+'</select><select id="ts"></select><button class="pk" style="width:100%" onclick="addT()">إضافة وإنشاء بيانات الدخول</button></div>'+
+'<h2>المعلمون</h2>'+(S.teachers.length?S.teachers.map(function(t){return '<div class="card '+(t.on?"":"off")+'"><div class="row"><div style="display:flex;gap:10px;align-items:center">'+av(t,40)+'<div><b>'+t.name+'</b><div class="mu">'+(t.app||"")+'</div></div></div><span class="tag">'+t.sub+' • '+stn(t.st)+'</span></div><div class="pro">user: '+t.user+'   pass: '+t.pass+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="gh" onclick="tog('+t.id+')">'+(t.on?"إيقاف":"تفعيل")+'</button><button class="gh" onclick="addG('+t.id+')">+ مجموعة</button><button class="gh" onclick="openId('+t.id+')">🎨 الهوية</button><button class="gh" onclick="resetP('+t.id+')">كلمة مرور جديدة</button><button class="pk" onclick="delT('+t.id+')">حذف</button></div></div>'}).join(""):'<div class="card mu">لا يوجد معلمون بعد</div>')}
+function resetP(id){if(confirm("إنشاء كلمة مرور جديدة لهذا المعلم؟")){T(id).pass=String(Math.floor(1000+Math.random()*9000));save();render()}}
+function adminGr(){
+return '<h2>كل المجموعات</h2>'+(S.groups.length?S.groups.map(function(g){var t=T(g.t);return '<div class="card"><div class="row"><b>'+g.title+'</b><span class="tag">'+stn(g.st)+'</span></div><div class="mu" style="margin:4px 0 10px">'+g.sub+' • '+(t?t.name:"")+'</div><div class="row"><span class="price">'+g.price.toLocaleString("en")+' ج / شهر</span><span><button class="gh" onclick="editP('+g.id+')">السعر</button> <button class="pk" onclick="delG('+g.id+')">حذف</button></span></div></div>'}).join(""):'<div class="card mu">لا توجد مجموعات بعد. أضفها من بطاقة المعلم.</div>')}
+function editP(id){var g=S.groups.find(function(x){return x.id==id}),p=prompt("السعر الشهري (جنيه)",g.price);if(p!==null&&!isNaN(+p)){g.price=+p;save();render()}}
+function delG(id){if(confirm("حذف المجموعة؟")){S.groups=S.groups.filter(function(x){return x.id!=id});save();render()}}
+function adminSt(){
+function r(l,v,f){return '<div class="card row"><div><div class="mu">'+l+'</div><b style="direction:ltr;display:inline-block">'+v+'</b></div><button class="gh" onclick="'+f+'">تغيير</button></div>'}
+return '<h2>بيانات المشرف</h2>'+r("البريد الإلكتروني",S.adminEmail,"chgEmail()")+r("رقم الهاتف",S.adminPhone,"chgPhone()")+r("كلمة المرور","••••••","chgPass()")+
+subjHtml()+'<h2>إدارة البيانات</h2><div class="card"><p class="mu" style="margin-bottom:10px">مسح كل المعلمين والمجموعات والوحدات والدروس من هذا الجهاز.</p><button class="pk" style="width:100%" onclick="resetAll()">مسح كل البيانات</button></div>'}
+function chgEmail(){var p=prompt("البريد الإلكتروني الجديد",S.adminEmail);if(p&&p.indexOf("@")>0){S.adminEmail=p.trim().toLowerCase();save();render()}}
+function chgPhone(){var p=prompt("رقم الهاتف الجديد",S.adminPhone);if(p){S.adminPhone=p.trim();save();render()}}
+function resetAll(){if(confirm("مسح كل البيانات نهائياً؟")){S.teachers=[];S.groups=[];S.units=[];S.tid=0;save();render()}}
+function fillSub(){var st=document.getElementById("tg").value;document.getElementById("ts").innerHTML=subjs(st).map(function(n){return '<option>'+n+'</option>'}).join("")}
+function addT(){var n=document.getElementById("tn").value.trim();if(!n){alert("أدخل اسم المعلم");return}
+var id=Date.now()%1e9;S.teachers.push({id:id,name:n,sub:document.getElementById("ts").value,st:document.getElementById("tg").value,user:"t"+String(id).slice(-4),pass:String(Math.floor(1000+Math.random()*9000)),on:true,items:[],app:(document.getElementById("ta").value.trim()||n),ph:PH});PH="";save();render()}
+function tog(id){var t=T(id);t.on=!t.on;save();render()}
+function delT(id){if(confirm("حذف المعلم وكل محتواه؟")){S.teachers=S.teachers.filter(function(t){return t.id!=id});S.groups=S.groups.filter(function(g){return g.t!=id});save();render()}}
+function addG(id){var t=T(id),n=prompt("اسم المجموعة");if(!n)return;var p=+prompt("السعر الشهري (جنيه)","10000");S.groups.push({id:Date.now()%1e9,t:id,title:n,st:t.st,sub:t.sub,price:p||0});save();render()}
+function wel(m){sfx('whoosh');document.getElementById('wbox').classList.toggle('t',m==2)}
+function enter(t){sfx('fan');document.getElementById('wel').classList.add('hide');document.getElementById('wbox').classList.remove('t');go(t)}
+render();
+</script>
+</body>
+</html>
