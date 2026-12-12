@@ -594,5 +594,45 @@ function wel(m){sfx('whoosh');document.getElementById('wbox').classList.toggle('
 function enter(t){sfx('fan');document.getElementById('wel').classList.add('hide');document.getElementById('wbox').classList.remove('t');go(t)}
 render();
 </script>
+  <script>
+(function(){
+var localLogin=window.login;
+window.login=function(r){if(r=="admin"){alert("جارٍ الاتصال بالخادم، تأكد من الإنترنت ثم حاول مرة أخرى");return}localLogin(r)};
+if(S.me&&S.me.role=="admin"){S.me=null;save();render()}
+window.localLogin=localLogin;
+})();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDocFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({
+apiKey:"AIzaSyBOC2AWZE5JJ_C2Ogq67l7gpQb5jF19I-0",
+authDomain:"school-d316d.firebaseapp.com",
+projectId:"school-d316d",
+storageBucket:"school-d316d.firebasestorage.app",
+messagingSenderId:"1050825151894",
+appId:"1:1050825151894:web:5124796a2edfbe2dfe39b7"
+});
+const auth=getAuth(app),db=getFirestore(app),localLogout=window.logout;
+// المشرف هو من تسمح له قواعد Firestore بقراءة هذا المسار
+const isAdmin=()=>getDocFromServer(doc(db,"admin","check")).then(()=>true,()=>false);
+function setAdmin(){S.me={role:"admin"};save();render()}
+window.login=async function(r){
+if(r!="admin")return window.localLogin(r);
+const em=document.getElementById("lu").value.trim(),pw=document.getElementById("lp").value;
+if(!em||!pw){alert("أدخل البريد وكلمة المرور");return}
+try{
+await signInWithEmailAndPassword(auth,em,pw);
+if(!await isAdmin()){await signOut(auth);alert("غير مسموح: تعذر التحقق من صلاحية المشرف");return}
+sfx("fan");setAdmin();
+}catch(e){alert(e.code=="auth/network-request-failed"?"غير متصل: تحقق من الإنترنت":e.code=="auth/too-many-requests"?"غير مسموح الآن: محاولات كثيرة، انتظر قليلاً":"البريد أو كلمة المرور غير صحيحة")}
+};
+window.logout=function(){signOut(auth).catch(()=>{});localLogout()};
+window.chgPass=function(){const u=auth.currentUser;if(!u)return;
+if(confirm("إرسال رابط تغيير كلمة المرور إلى "+u.email+"؟"))sendPasswordResetEmail(auth,u.email).then(()=>alert("تم إرسال الرابط إلى بريدك"),()=>alert("تعذر الإرسال، حاول لاحقاً"))};
+const stop=onAuthStateChanged(auth,async u=>{stop();if(u&&!S.me&&await isAdmin()&&!S.me)setAdmin()});
+</script>
+
 </body>
 </html>
