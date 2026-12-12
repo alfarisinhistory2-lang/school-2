@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>(function(){function show(t){var d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#b00020;color:#fff;font:12px monospace;padding:8px;direction:ltr;word-break:break-all";d.textContent=t;(document.body||document.documentElement).appendChild(d)}window.onerror=function(m,s,l,c){show("ERR: "+m+" @"+String(s).split("/").pop()+":"+l+":"+c);return false};window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.reason&&e.reason.message||e.reason))})})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>school</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
@@ -556,9 +557,4 @@ return '<h2>مسار المعلم</h2><div class="row" style="margin-bottom:8px"
 '<div class="grid" style="grid-template-columns:1fr 1fr"><div class="card stat"><b>'+mg.length+'</b><span class="mu">مجموعات</span></div><div class="card stat"><b>'+t.items.length+'</b><span class="mu">عناصر المحتوى</span></div></div>'+
 '<h2>أدوات المحتوى</h2>'+toolsGrid()+
 '<h2>مجموعاتي</h2>'+glist(mg)+
-'<h2>محتواي</h2>'+(t.items.length?t.items.map(function(it,i){return '<div class="card row"><span>'+TOOLS[it.k][0]+' '+it.n+'</span><button class="gh" onclick="delItem('+i+')">حذف</button></div>'}).join(""):'<div class="card mu">اضغط على أداة لإضافة عنصر</div>')}
-function addItem(k){var t=T(S.tid),n=prompt("اسم "+TOOLS[k][1]);if(n){t.items.push({k:k,n:n});save();render()}}
-function delItem(i){T(S.tid).items.splice(i,1);save();render()}
-function admin(){
-if(!S.me||S.me.role!="admin")return loginForm("admin");
-var at=S.at||"ov",tabs=[["ov","نظرة عامة"],["tc","المعلمون"],["gr","المجموعات"],["rq","طلبات الانضمام"],["sb","الاشتراكات"],["ad","الإعلانات"],["tl","
+'<h2>محتواي</h2>'+(t.items.length?t.items.map(function(it,i){return '<div class="card row"><span>'+TOOLS[it.k][0]+' '+i
