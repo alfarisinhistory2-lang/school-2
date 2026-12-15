@@ -639,6 +639,18 @@ const stop=onAuthStateChanged(auth,async u=>{stop();if(u&&!S.me&&await isAdmin()
   <script type="module" src="content.js"></script>
   <script type="module" src="join.js"></script>
   <script src="tools.js"></script>
+  <script>
+(function(){
+var draw=window.render;
+window.render=function(){draw();var d=document.querySelector("#app .dev");if(!d)return;
+d.innerHTML='<div class="card glow"><b style="font-size:16px">التواصل مع مطوّر البرنامج</b><input id="cn" placeholder="اسمك" style="margin-top:8px"><input id="cq" placeholder="اكتب طلبك"><button style="width:100%;background:#1faa53" onclick="waSend()">💬 إرسال عبر واتساب</button></div>'};
+window.waSend=function(){var n=val("cn"),q=val("cq");if(!n||!q){alert("أدخل اسمك وطلبك");return}
+var p=String(S.adminPhone).replace(/\D/g,"").replace(/^0/,"249");
+var u="https://wa.me/"+p+"?text="+encodeURIComponent("الاسم: "+n+"\nالطلب: "+q);
+if(!window.open(u,"_blank"))location.href=u};
+render();
+})();
+</script>
 </body>
   <script src="book.js"></script>
 </html>
