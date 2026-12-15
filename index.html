@@ -651,6 +651,13 @@ if(!window.open(u,"_blank"))location.href=u};
 render();
 })();
 </script>
+  <script>
+(function(){
+var w=document.querySelector(".dev.wd");if(!w)return;
+w.innerHTML='<button style="background:#1faa53" onclick="waOpen()">💬 التواصل مع مطوّر البرنامج</button>';
+window.waOpen=function(){enter("home");var c=document.getElementById("cn");if(c)c.scrollIntoView({block:"center"})};
+})();
+</script>
 </body>
   <script src="book.js"></script>
 </html>
