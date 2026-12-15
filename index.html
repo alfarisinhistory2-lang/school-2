@@ -670,6 +670,18 @@ return '<div class="card" onclick="'+(pop?'closeBoard();':'')+'openP('+t.id+')" 
 render();
 })();
 </script>
+  <script>
+(function(){
+window.tIcons=function(ts,pop){
+return ts.map(function(t){
+var g=S.groups.filter(function(x){return x.t==t.id}).length,c=tcol(t);
+return '<div class="card" onclick="'+(pop?'closeBoard();':'')+'openP('+t.id+')" style="display:flex;gap:12px;align-items:center;cursor:pointer;border-radius:16px;border-color:'+c+'">'+av(t,64)+
+'<div style="flex:1;min-width:0"><div style="color:#ffe3a3;font-size:18px;font-weight:700;overflow-wrap:anywhere">'+esc(t.app||t.name)+'</div><div style="font-size:13px">أ. '+esc(t.name)+'</div>'+
+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="tag">'+esc(t.sub)+'</span><span class="tag">'+stn(t.st)+'</span><span class="tag">'+g+' مجموعات</span></div></div>'+
+'<button style="padding:8px 14px;font-size:13px">افتح</button></div>'}).join("")};
+render();
+})();
+</script>
 </body>
   <script src="book.js"></script>
 </html>
