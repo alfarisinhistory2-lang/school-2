@@ -1,6 +1,6 @@
 // طلب انضمام المعلم: حساب المشرف، اختيار الباقة، وإشعار التحويل
 import {getApp,initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInAnonymously,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,signInAnonymously,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,getDoc,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=getApp(),auth=getAuth(app),db=getFirestore(app),oDraw=window.render;
 const $=i=>document.getElementById(i),bankRef=()=>doc(db,"payinfo","admin");
@@ -13,21 +13,22 @@ const el=$(id);if(el)el.innerHTML=b?'حساب بنكك: <b dir="ltr">'+esc(b.no)
 function form(box){
 box.innerHTML='<b>باقة الاشتراك</b><select id="jpl" style="margin-top:8px">'+(S.plans.map(p=>'<option value="'+p.id+'">'+esc(p.n)+' — '+money(p.price)+' ج / '+p.m+' شهر</option>').join("")||'<option value="">لا توجد باقات بعد</option>')+'</select>'+
 '<div class="card" id="jbank">جارٍ تحميل رقم الحساب…</div>'+
-'<input id="jn" placeholder="اسمك الكامل"><input id="jp" inputmode="tel" placeholder="رقم الهاتف"><input id="je" type="email" placeholder="البريد الإلكتروني (ستدخل به)">'+
+'<input id="jn" placeholder="اسمك الكامل"><input id="jp" inputmode="tel" placeholder="رقم الهاتف"><input id="je" type="email" placeholder="البريد الإلكتروني (ستدخل به)"><input id="jw" type="password" placeholder="كلمة المرور التي تختارها (8 أحرف أو أكثر)">'+
 '<select id="jg" onchange="jfill()">'+STAGES.map(s=>'<option value="'+s.k+'">'+s.n+'</option>').join("")+'</select><select id="js"></select>'+
 '<label class="bkup">🧾 صورة إشعار التحويل<input type="file" accept="image/*" style="display:none" onchange="readRc(this)"></label><div id="rpv"></div><button id="jb" style="width:100%;margin-top:8px">إرسال طلب الانضمام</button>';
 RC="";jfill();showBank("jbank");$("jb").onclick=send}
 
 async function send(){
-const p=S.plans.find(x=>x.id==$("jpl").value),name=val("jn"),phone=phoneN(val("jp")),email=val("je").toLowerCase(),btn=$("jb");
+const p=S.plans.find(x=>x.id==$("jpl").value),name=val("jn"),phone=phoneN(val("jp")),email=val("je").toLowerCase(),pw=$("jw").value,btn=$("jb");
 if(!p){alert("لا توجد باقة متاحة، تواصل مع إدارة المنصة");return}
 if(!name||!/^\d{9,15}$/.test(phone)||!/^\S+@\S+\.\S+$/.test(email)){alert("أدخل الاسم ورقم هاتف وبريداً صحيحين");return}
+if(pw.length<8){alert("كلمة المرور 8 أحرف أو أكثر");return}
 if(!RC){alert("أضف صورة إشعار التحويل");return}
 btn.disabled=true;
-try{const u=auth.currentUser||(await signInAnonymously(auth)).user;
+try{const u=(await createUserWithEmailAndPassword(auth,email,pw)).user;
 await addDoc(collection(db,"joins"),{uid:u.uid,name,phone,email,st:val("jg"),sub:val("js"),plan:p.n,price:p.price,m:p.m,rcpt:RC,status:"review",at:Date.now()});
-RC="";alert("تم إرسال طلبك. بعد القبول يصلك على بريدك رابط لتعيين كلمة المرور");go("home")}
-catch(e){btn.disabled=false;fail(e)}}
+RC="";await signOut(auth);alert("تم إرسال طلبك. بعد قبول المشرف ادخل ببريدك وكلمة المرور التي اخترتها");go("home")}
+catch(e){btn.disabled=false;e.code=="auth/email-already-in-use"?alert("هذا البريد مسجل مسبقاً، استخدم بريداً آخر"):fail(e)}}
 
 async function inbox(){
 const box=$("jin");
@@ -38,18 +39,17 @@ box.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>decide(list[b.dataset.
 catch(e){box.innerHTML='<div class="card mu">تعذر تحميل الطلبات: '+esc(e.code||e.message)+'</div>'}}
 
 async function decide(r,ok,btn){
-if(!confirm(ok?"هل وصل المبلغ؟ سيُنشأ حساب "+r.name:"رفض طلب "+r.name+"؟"))return;
+if(!confirm(ok?"هل وصل المبلغ؟ سيدخل "+r.name+" مباشرة ببريده وكلمة مروره":"رفض طلب "+r.name+"؟"))return;
 btn.disabled=true;
 try{
 if(!ok){await updateDoc(doc(db,"joins",r.id),{status:"rejected",rcpt:""});render();return}
-const id=Date.now()%1e9,second=initializeApp(app.options,"join"+id),a=getAuth(second);
-try{const u=(await createUserWithEmailAndPassword(a,r.email,crypto.randomUUID())).user;await setDoc(doc(db,"staff",u.uid),{tid:id})}
-finally{signOut(a).catch(()=>{})}
-S.teachers.push({id,name:r.name,sub:r.sub,st:r.st,user:"t"+String(id).slice(-4),pass:String(Math.floor(1000+Math.random()*9000)),on:true,items:[],app:r.name,ph:"",phone:r.phone,email:r.email,plan:r.plan,exp:Date.now()+r.m*30*864e5});
+const id=Date.now()%1e9;
+const T0={id,name:r.name,sub:r.sub,st:r.st,user:"t"+String(id).slice(-4),pass:String(Math.floor(1000+Math.random()*9000)),on:true,items:[],app:r.name,ph:"",phone:r.phone,email:r.email,plan:r.plan,exp:Date.now()+r.m*30*864e5};S.teachers.push(T0);
+await setDoc(doc(db,"staff",r.uid),{tid:id});
+await setDoc(doc(db,"public","t"+id),{json:JSON.stringify({id,name:T0.name,sub:T0.sub,st:T0.st,app:T0.app,ph:"",on:true})});
 S.pay.push({t:id,plan:r.plan,price:r.price,d:Date.now()});save();
 await updateDoc(doc(db,"joins",r.id),{status:"active",rcpt:""});
-await sendPasswordResetEmail(auth,r.email);
-alert("تم التفعيل وأُرسل رابط كلمة المرور. اضغط الآن «نشر البيانات»");render()
+alert("تم التفعيل. يدخل المعلم الآن ببريده وكلمة مروره");render()
 }catch(e){btn.disabled=false;e.code=="auth/email-already-in-use"?alert("غير ممكن: البريد مستخدم في حساب آخر"):fail(e)}}
 
 window.render=()=>{

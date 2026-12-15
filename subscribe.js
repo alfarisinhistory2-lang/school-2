@@ -1,7 +1,7 @@
 // طلبات الاشتراك عبر الهواتف: الطالب يرسل، والمعلم يقبل أو يرفض
 import {getApp,initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInAnonymously,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,getDoc,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,getDoc,getDocs,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=getApp(),auth=getAuth(app),db=getFirestore(app);
 const $=i=>document.getElementById(i),oLogin=window.login,oDraw=window.render,oBk=window.chgBk;
 const fail=e=>alert("تعذر التنفيذ: "+(e.code||e.message));
@@ -35,15 +35,19 @@ catch(e){btn.disabled=false;fail(e)}}}
 
 // حالة طلبات هذا الهاتف، والمقبول منها يفتح الاشتراك
 let status=[];
+let watching="";
 async function mine(){
-await auth.authStateReady();const u=auth.currentUser;if(!u)return;
-const s=await getDocs(query(collection(db,"requests"),where("uid","==",u.uid)));
-status=s.docs.map(d=>({rid:d.id,...d.data()}));let changed=false;
+await auth.authStateReady();const u=auth.currentUser;if(!u||watching==u.uid)return;watching=u.uid;
+// استماع مباشر: يدخل الطالب لحظة قبول المعلم
+onSnapshot(query(collection(db,"requests"),where("uid","==",u.uid)),apply,e=>{watching="";console.warn("sub",e.code)})}
+function apply(s){
+status=s.docs.map(d=>({rid:d.id,...d.data()}));let opened=null;
 status.filter(r=>r.status=="active").forEach(r=>{
 if(S.subs.some(z=>z.rid==r.rid))return;
 let x=me();if(!x){x={id:Date.now()%1e9,name:r.name,phone:r.phone,school:r.school,salt:"",h:""};S.students.push(x);S.sid=x.id}
-S.subs.push({id:Date.now()%1e9,rid:r.rid,sid:x.id,g:r.g,t:r.tid,name:r.name,phone:r.phone,unit:r.unit||undefined,price:r.price,days:r.days,st:"active",exp:r.exp,paid:r.price});changed=true});
-if(changed)save();render()}
+S.subs.push({id:Date.now()%1e9,rid:r.rid,sid:x.id,g:r.g,t:r.tid,name:r.name,phone:r.phone,unit:r.unit||undefined,price:r.price,days:r.days,st:"active",exp:r.exp,paid:r.price});opened=r.tid});
+if(opened&&!tmode()){save();closeBoard();S.tab="teachers";S.pt=opened;S.run=null;render();alert("تم تفعيل اشتراكك")}
+else{if(opened)save();if(!document.getElementById("pop")&&S.tab=="teachers")render()}}
 
 async function inbox(t){
 const box=$("rq");await auth.authStateReady();
@@ -61,6 +65,7 @@ const exp=Date.now()+r.days*864e5;
 try{
 if(ok&&r.ref){const q=await getDocs(query(collection(db,"requests"),where("tid","==",t.id)));
 if(q.docs.some(d=>d.id!=r.rid&&d.data().ref==r.ref&&d.data().status=="active")){alert("غير مقبول: رقم العملية فُعّل به اشتراك سابق");return}}
+if(ok)await setDoc(doc(db,"access",r.uid+"_"+t.id),{tid:t.id,u:{[r.unit?String(r.unit):"book"]:exp}},{merge:true});
 await updateDoc(doc(db,"requests",r.rid),ok?{status:"active",exp,rcpt:""}:{status:"rejected",rcpt:""})}catch(e){return fail(e)}
 if(ok){S.subs.push({id:Date.now()%1e9,rid:r.rid,g:r.g,t:t.id,name:r.name,phone:r.phone,unit:r.unit||undefined,price:r.price,days:r.days,st:"active",exp,paid:r.price});save()}
 render()}
@@ -76,7 +81,9 @@ window.subReq=(gid,k)=>{const g=S.groups.find(z=>z.id==gid);if(g)form(g.t,gid,k)
 window.login=async r=>{
 const em=r=="teacher"?val("lu"):"";if(!em.includes("@"))return oLogin(r);
 try{const u=(await signInWithEmailAndPassword(auth,em,$("lp").value)).user;
-const s=(await getDoc(doc(db,"staff",u.uid))).data(),t=s&&T(s.tid);
+const s=(await getDoc(doc(db,"staff",u.uid))).data();
+if(s&&!T(s.tid)){try{const p=(await getDoc(doc(db,"public","t"+s.tid))).data();if(p)S.teachers.push({user:"-"+s.tid,pass:String(Math.random()),items:[],...JSON.parse(p.json),_c:1})}catch(e){}}
+const t=s&&T(s.tid);
 if(!t||!t.on){await signOut(auth);alert("غير مسموح: الحساب غير مربوط بمعلم منشور");return}
 S.me={role:"teacher",id:t.id};S.tid=t.id;S.tab="t_home";save();sfx("fan");render()}catch(e){alert("البريد أو كلمة المرور غير صحيحة")}};
 window.chgBk=()=>{oBk();const t=T(S.me.id);if(t.bk)setDoc(doc(db,"payinfo",String(t.id)),t.bk).then(()=>alert("ظهر حسابك للطلاب"),fail)};
