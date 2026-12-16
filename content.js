@@ -16,7 +16,7 @@ units.forEach(u=>u.lessons.forEach(l=>{const k=u.id+"_"+l.id,d=lsn[k];if(d&&d.pu
 const old=(await getDoc(doc(db,"content",String(t.id)))).data(),oldKeys=old?JSON.parse(old.json).lessons.map(x=>x.k):[];
 if(!list.length&&oldKeys.length&&!confirm("لا توجد دروس منشورة في هذا الهاتف. هل تحذف المنشور للطلاب؟"))return;
 for(const x of list){const z=(t.qz||[]).find(q=>q.les==x.k&&q.on&&q.q.length);
-await setDoc(doc(db,"lessons",lid(t.id,x.k)),{tid:t.id,unit:x.unit,free:!!x.d.free,json:JSON.stringify({points:x.d.points||"",qz:z||null})})}
+await setDoc(doc(db,"lessons",lid(t.id,x.k)),{tid:t.id,unit:x.unit,free:!!x.d.free,json:JSON.stringify({points:x.d.points||"",tools:x.d.tools||null,qz:z||null})})}
 for(const k of oldKeys)if(!list.some(x=>x.k==k))await deleteDoc(doc(db,"lessons",lid(t.id,k)));
 await setDoc(doc(db,"content",String(t.id)),{json:JSON.stringify({units,lessons:list.map(x=>({k:x.k,free:!!x.d.free})),groups:S.groups.filter(g=>g.t==t.id),times:(S.times||[]).filter(z=>S.groups.some(g=>g.id==z.g&&g.t==t.id))})});
 await grant(t.id);alert("تم نشر "+list.length+" درس للطلاب")
@@ -44,7 +44,7 @@ for(const x of c.lessons){
 if(t.lsn[x.k]&&!t.lsn[x.k]._c)continue;
 const d=t.lsn[x.k]={points:"",aud:"",pub:true,free:x.free,_c:1};
 if(!x.free&&!(auth.currentUser&&acc(t,x.k,false)))continue;
-try{const v=(await getDoc(doc(db,"lessons",lid(tid,x.k)))).data();if(!v)continue;const j=JSON.parse(v.json);d.points=j.points;if(j.qz)t.qz.push({...j.qz,_c:1})}catch(e){console.warn("lesson",e.code)}}
+try{const v=(await getDoc(doc(db,"lessons",lid(tid,x.k)))).data();if(!v)continue;const j=JSON.parse(v.json);d.points=j.points;d.tools=j.tools;if(j.qz)t.qz.push({...j.qz,_c:1})}catch(e){console.warn("lesson",e.code)}}
 save();render()}
 
 const seen={};let busy=false;
