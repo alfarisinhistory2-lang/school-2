@@ -86,7 +86,7 @@ if(s&&!T(s.tid)){try{const p=(await getDoc(doc(db,"public","t"+s.tid))).data();i
 const t=s&&T(s.tid);
 if(!t||!t.on){await signOut(auth);alert("غير مسموح: الحساب غير مربوط بمعلم منشور");return}
 S.me={role:"teacher",id:t.id};S.tid=t.id;S.tab="t_home";save();sfx("fan");render()}catch(e){alert("البريد أو كلمة المرور غير صحيحة")}};
-window.chgBk=()=>{oBk();const t=T(S.me.id);if(t.bk)setDoc(doc(db,"payinfo",String(t.id)),t.bk).then(()=>alert("ظهر حسابك للطلاب"),fail)};
+window.chgBk=()=>{oBk();const t=T(S.me.id);if(t.bk)setDoc(doc(db,"payinfo",String(t.id)),t.bk,{merge:true}).then(()=>alert("ظهر حسابك للطلاب"),fail)};
 window.render=()=>{
 oDraw();const el=$("app");
 if(tmode()){if(S.tab=="t_subs"){el.insertAdjacentHTML("afterbegin",'<div id="rq"><div class="card mu">جارٍ تحميل الطلبات…</div></div>');inbox(T(S.me.id))}return}
@@ -99,5 +99,5 @@ el.insertAdjacentHTML("beforeend",'<h2>حساب دخول للمعلم من ها�
 $("lkb").onclick=link;
 el.insertAdjacentHTML("beforeend",'<h2>حساب بنكك للمعلم</h2><div class="card"><select id="bkt2">'+S.teachers.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join("")+'</select><input id="bkn" inputmode="numeric" placeholder="رقم الحساب"><input id="bkm" placeholder="اسم صاحب الحساب"><button id="bkb" style="width:100%">حفظ الحساب</button></div>');
 $("bkb").onclick=()=>{const no=val("bkn"),name=val("bkm");if(!no||!name){alert("أدخل رقم الحساب واسم صاحبه");return}
-setDoc(doc(db,"payinfo",val("bkt2")),{no,name}).then(()=>alert("تم الحفظ، ويظهر للطلاب الآن"),fail)}}};
+setDoc(doc(db,"payinfo",val("bkt2")),{no,name},{merge:true}).then(()=>alert("تم الحفظ، ويظهر للطلاب الآن"),fail)}}};
 render();mine().catch(e=>console.warn("sub",e.code||e.message));
