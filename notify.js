@@ -1,14 +1,15 @@
 // جرس التنبيهات: للمعلم والطالب والمشرف، من البيانات الموجودة دون قواعد جديدة
 import {getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,query,where,onSnapshot,addDoc,deleteDoc,doc,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const auth=getAuth(getApp()),db=getFirestore(getApp()),draw=window.render,DAY=864e5;
 S.nseen=S.nseen||{};S.nfirst=S.nfirst||{};
-let live={},stop=[],role="";
+let live={},stop=[],role="",anns=[];
 const $=i=>document.getElementById(i);
 function items(){
 const a=[];
 Object.values(live).forEach(x=>a.push(x));
+anns.forEach(n=>{if(Date.now()-n.at>14*DAY)return;if(n.aud=="teachers"&&role=="student")return;if(n.aud=="students"&&role!="student")return;a.push({id:"an:"+n.id,at:n.at,t:"📢 "+n.text})});
 // تنبيهات محلية للطالب
 if(role=="student"){
 S.subs.forEach(s=>{if(!s.exp||s.st!="active")return;const d=Math.ceil((s.exp-Date.now())/DAY),t=T(s.t),n=t?(t.app||t.name):"";
@@ -49,5 +50,18 @@ else listen(key,query(collection(db,"requests"),where("uid","==",u.uid)),(id,d)=
 return d.status=="active"?{id:"ok:"+id,at:d.at,t:"تم قبول اشتراكك مع "+n,f:"openP("+d.tid+")"}:d.status=="rejected"?{id:"no:"+id,at:d.at,t:"رُفض طلب اشتراكك مع "+n+". تواصل مع المعلم",f:"openP("+d.tid+")"}:{id:"rv:"+id,at:d.at,t:"طلبك مع "+n+" قيد المراجعة",f:"openP("+d.tid+")"}})
 }catch(e){console.warn("notify",e.message)}
 badge()}
-window.render=function(){draw();bell();wire();badge()};
+onSnapshot(query(collection(db,"announce"),orderBy("at","desc"),limit(20)),s=>{anns=s.docs.map(d=>({id:d.id,...d.data()}));badge();if(S.tab=="admin"&&S.at=="nt")render()},e=>console.warn("announce",e.code));
+function adminTab(){
+const row=document.querySelector("#app > div[style*='overflow-x:auto']");if(!row)return;
+row.insertAdjacentHTML("beforeend",'<button class="'+(S.at=="nt"?"":"gh")+'" style="white-space:nowrap;padding:8px 14px" onclick="S.at=\'nt\';render()">التنبيهات</button>');
+if(S.at!="nt")return;
+let n=row;while(n.nextElementSibling)n.nextElementSibling.remove();
+const cur=items().filter(x=>x.id.indexOf("an:")!=0);
+row.insertAdjacentHTML("afterend",'<h2>إرسال إعلان</h2><div class="card"><textarea id="anx" rows="3" maxlength="200" placeholder="نص الإعلان (حتى 200 حرف)" style="width:100%;font:inherit;color:var(--tx);background:transparent;border:1.5px solid var(--ac);border-radius:12px;padding:10px;margin-bottom:8px"></textarea><select id="ana"><option value="all">للجميع</option><option value="teachers">للمعلمين فقط</option><option value="students">للطلاب فقط</option></select><button id="anb" style="width:100%">إرسال</button></div>'+
+'<h2>تنبيهاتك الحالية</h2>'+(cur.map(x=>'<div class="card">'+esc(x.t)+'</div>').join("")||'<div class="card mu">لا توجد تنبيهات جديدة</div>')+
+'<h2>الإعلانات المرسلة</h2>'+(anns.map(a=>'<div class="card"><div>'+esc(a.text)+'</div><div class="row" style="margin-top:8px"><span class="tag">'+({all:"للجميع",teachers:"المعلمون",students:"الطلاب"}[a.aud]||"")+'</span><button class="gh" data-d="'+a.id+'">حذف</button></div></div>').join("")||'<div class="card mu">لا توجد إعلانات</div>'));
+$("anb").onclick=async()=>{const t=$("anx").value.trim();if(!t){alert("اكتب نص الإعلان");return}
+try{await addDoc(collection(db,"announce"),{text:t.slice(0,200),aud:$("ana").value,at:Date.now()});alert("تم إرسال الإعلان")}catch(e){alert("تعذر الإرسال: "+(e.code||e.message))}};
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{if(confirm("حذف الإعلان؟"))try{await deleteDoc(doc(db,"announce",b.dataset.d))}catch(e){alert("تعذر الحذف")}})}
+window.render=function(){draw();bell();wire();badge();if(S.tab=="admin"&&S.me&&S.me.role=="admin")adminTab()};
 render();
