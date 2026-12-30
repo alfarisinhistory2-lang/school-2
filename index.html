@@ -811,3 +811,12 @@ new MutationObserver(draw).observe(document.body,{childList:true,subtree:true});
 draw();
 })();
 </script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap');
+.card[onclick*="openP("]{position:relative;overflow:hidden;border-top:4px solid var(--ac)!important}
+.card[onclick*="openP("] div[style*="flex:1"]>div:first-child{font-family:Cairo,Tahoma,sans-serif!important;font-size:25px!important;font-weight:900!important;line-height:1.5;color:#ffd977!important;text-shadow:0 2px 0 #8a2c0e,0 0 14px #ff6a2b80}
+.card[onclick*="openP("] div[style*="flex:1"]>div:nth-child(2){font-family:Cairo,Tahoma,sans-serif!important;font-size:17px!important;font-weight:700!important;color:#fff!important;margin-top:2px}
+.card[onclick*="openP("] div[style*="flex:1"]>div:nth-child(2)::before{content:"👨‍🏫 "}
+.card[onclick*="openP("] .tag{font-size:12.5px;font-weight:700;color:#e8e8f2}
+.card[onclick*="openP("]::after{content:"";position:absolute;left:8px;bottom:6px;width:96px;height:66px;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 66'><path d='M8 48h44v8H8z' fill='%234aa8ff'/><path d='M12 40h40v8H12z' fill='%2335b36b'/><path d='M6 56h48v8H6z' fill='%23ff6a2b'/><path d='M62 62l4-12l20-30l8 6l-20 30z' fill='%23ffc857'/><path d='M62 62l4-12l8 6z' fill='%23ffe3c2'/><path d='M30 6l4 9l10 1l-7 7l2 10l-9-5l-9 5l2-10l-7-7l10-1z' fill='%23ffd977'/></svg>") center/contain no-repeat}
+</style>
