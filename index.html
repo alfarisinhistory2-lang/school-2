@@ -820,3 +820,23 @@ draw();
 .card[onclick*="openP("] .tag{font-size:12.5px;font-weight:700;color:#e8e8f2}
 .card[onclick*="openP("]::after{content:"";position:absolute;left:8px;bottom:6px;width:96px;height:66px;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 66'><path d='M8 48h44v8H8z' fill='%234aa8ff'/><path d='M12 40h40v8H12z' fill='%2335b36b'/><path d='M6 56h48v8H6z' fill='%23ff6a2b'/><path d='M62 62l4-12l20-30l8 6l-20 30z' fill='%23ffc857'/><path d='M62 62l4-12l8 6z' fill='%23ffe3c2'/><path d='M30 6l4 9l10 1l-7 7l2 10l-9-5l-9 5l2-10l-7-7l10-1z' fill='%23ffd977'/></svg>") center/contain no-repeat}
 </style>
+<style>
+@media (max-width:600px){
+#wel{flex-direction:column;justify-content:flex-start;padding:0;overflow-y:auto}
+#wel>*{flex-shrink:0}
+#wel .wbox{height:auto;max-width:none;border:0;box-shadow:none;background:none;overflow:visible;direction:rtl}
+#wel .wpanel{display:none}
+#wel .wp,#wel .wf{position:static;transform:none;width:100%;opacity:1}
+#wel .wp{padding:44px 20px 32px;border-radius:0 0 36px 36px;background:linear-gradient(160deg,var(--ac2),var(--ac3));font-size:16px;line-height:1.9}
+#wel .wp h1{font-size:46px}
+#wel .wp::before{content:"";display:block;height:130px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 130'><path d='M20 66q30-14 60 4v50q-30-18-60-4z' fill='%23ffe3c2'/><path d='M140 66q-30-14-60 4v50q30-18 60-4z' fill='%23fff'/><path d='M80 8l52 20l-52 20l-52-20z' fill='%231d1d29'/><path d='M56 40v16q24 14 48 0V40L80 49z' fill='%23333'/><path d='M126 30v26' stroke='%23ffd977' stroke-width='4'/><circle cx='126' cy='58' r='5' fill='%23ffd977'/></svg>") center/contain no-repeat}
+#wel .wf{padding:28px 22px;text-align:center}
+#wel .wf h2{font-size:28px;border:0;padding:0}
+#wel .wf p{font-size:16px}
+#wel .wf button{font-size:19px;padding:16px;border-radius:18px}
+#wel .wf a{display:inline-block;font-size:16px;padding:12px}
+#wel .wp2,#wel .wf2{display:none;pointer-events:auto}
+#wel .wbox.t .wp1,#wel .wbox.t .wf1{display:none}
+#wel .wbox.t .wp2,#wel .wbox.t .wf2{display:block}
+}
+</style>
