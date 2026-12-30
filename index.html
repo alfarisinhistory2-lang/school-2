@@ -743,3 +743,17 @@ render();
   fix();
 })();
 </script>
+<style>
+h2{border:0!important;padding:0!important;text-shadow:none!important}
+.card{border:0!important;border-radius:22px!important;background:linear-gradient(160deg,#1d1d29,#14141c)!important;box-shadow:0 10px 26px -14px #000!important}
+.stage.on{box-shadow:0 0 0 2px var(--ac),0 12px 28px -12px var(--ac)!important}
+nav{border:0!important;border-radius:24px 24px 0 0;box-shadow:0 -10px 30px -12px #000!important}
+
+h2:has(+.card>#lu){text-align:center;font-size:24px;margin:8px 0 52px}
+.card:has(>#lu){overflow:visible;padding:52px 18px 20px!important;text-align:center}
+.card:has(>#lu)::before{content:"👨‍🏫";position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:80px;height:80px;border-radius:50%;font-size:40px;line-height:80px;background:linear-gradient(135deg,var(--ac2),var(--ac3));box-shadow:0 10px 24px -6px var(--ac)}
+#lu,#lp{border:2px solid transparent!important;border-radius:16px!important;background:#ffffff0f!important;box-shadow:none!important;padding:15px 16px!important;margin-bottom:12px;text-align:center}
+#lu:focus,#lp:focus{outline:0;border-color:var(--ac)!important;background:#ff6a2b14!important}
+.card:has(>#lu) button{border-radius:16px!important;padding:14px}
+.card:has(>#lu) button.gh{border:0!important;background:#ffffff0a!important;color:var(--ac2)}
+</style>
