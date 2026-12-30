@@ -795,3 +795,19 @@ new MutationObserver(draw).observe(document.body,{childList:true,subtree:true});
 draw();
 })();
 </script>
+<script>
+(function(){
+var A={
+"الجغرافيا":'<circle cx="24" cy="24" r="19" fill="#4aa8ff"/><path d="M12 12q12-4 13 4t-9 9q-8 0-4-13zM29 27q11-3 9 6t-9 8q-5-6 0-14z" fill="#35b36b"/>',
+"التاريخ":'<circle cx="38" cy="11" r="6" fill="#ff6a2b"/><path d="M4 42L21 12l17 30z" fill="#ffc857"/><path d="M21 12l17 30H26z" fill="#c98a2b"/>'
+};
+function draw(){
+ document.querySelectorAll(".tool .e").forEach(function(e){
+  if(e.querySelector("svg"))return;
+  for(var k in A)if(e.parentNode.textContent.indexOf(k)>-1)e.innerHTML='<svg viewBox="0 0 48 48" width="46" height="46" style="vertical-align:middle">'+A[k]+'</svg>';
+ });
+}
+new MutationObserver(draw).observe(document.body,{childList:true,subtree:true});
+draw();
+})();
+</script>
