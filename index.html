@@ -701,6 +701,20 @@ setTimeout(function(){t.remove()},Math.min(8000,3000+m.length*60))};
   <script type="module" src="notify.js"></script>
   <script type="module" src="media.js"></script>
 <script src="extras.js"></script>
+  <script>
+/* تثبيت اسم مستخدم المعلم */
+var _render=render;
+render=function(){
+  _render();
+  if(S.me&&S.me.role=="teacher"&&T(S.me.id)&&T(S.me.id).user) localStorage.setItem("school_tu",T(S.me.id).user);
+  var u=document.getElementById("lu"),n=localStorage.getItem("school_tu");
+  if(u&&n&&u.placeholder=="اسم المستخدم"){
+    u.value=n;u.readOnly=true;u.style.opacity=".7";
+    document.getElementById("lp").insertAdjacentHTML("afterend",'<a class="mu" style="display:block;margin:0 0 10px;cursor:pointer;text-decoration:underline" onclick="localStorage.removeItem(\'school_tu\');render()">لست أنت؟ تغيير الحساب</a>');
+  }
+};
+render();
+</script>
 </body>
   <script src="book.js"></script>
 </html>
