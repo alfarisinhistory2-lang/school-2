@@ -719,6 +719,27 @@ render();
   <script src="book.js"></script>
 </html>
 
--->
+
 <script src="classic.js"></script>
 <script type="module" src="app.js"></script>
+<script>
+(function(){
+  var K="school_tu";
+  function lu(){var u=document.getElementById("lu");return u&&u.placeholder=="اسم المستخدم"?u:null}
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("button"),u=lu();
+    if(b&&u&&b.textContent.trim()=="دخول"&&u.value.trim())localStorage.setItem(K,u.value.trim());
+  },true);
+  function fix(){
+    var u=lu(),n=localStorage.getItem(K);
+    if(!u||!n||u.dataset.fx)return;
+    u.dataset.fx=1;u.value=n;u.readOnly=true;u.style.opacity=".7";
+    var a=document.createElement("a");a.textContent="لست أنت؟ تغيير الحساب";
+    a.style.cssText="display:block;margin:0 0 10px;text-decoration:underline;cursor:pointer;font-size:13px";
+    a.onclick=function(){localStorage.removeItem(K);u.value="";u.readOnly=false;u.style.opacity="";delete u.dataset.fx;a.remove()};
+    u.after(a);
+  }
+  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+  fix();
+})();
+</script>
