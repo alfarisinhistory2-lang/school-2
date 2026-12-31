@@ -1567,5 +1567,22 @@ render=function(){expire();oR()};
 })();
 
 </script>
+<script>
+/* شريط معلمونا */
+(function(){
+function show(){
+ var a=document.getElementById("app");
+ if(!a||S.tab!="home"||S.sub||S.les||document.getElementById("tstrip"))return;
+ var ts=(S.teachers||[]).filter(function(t){return t.on!==false});
+ if(!ts.length)return;
+ var d=document.createElement("div");d.id="tstrip";
+ d.innerHTML='<h2>معلمونا</h2><div style="display:flex;gap:14px;overflow-x:auto;padding:8px 4px 14px">'+ts.map(function(t){return '<div data-id="'+t.id+'" style="flex:0 0 104px;text-align:center;cursor:pointer">'+av(t,88)+'<b style="display:block;margin-top:8px;font-size:13px">'+esc(t.name)+'</b><div class="mu">'+esc(t.sub)+'</div></div>'}).join("")+'</div>';
+ d.onclick=function(e){var c=e.target.closest("[data-id]");if(c){openP(+c.dataset.id);scrollTo(0,0)}};
+ a.prepend(d);
+}
+new MutationObserver(show).observe(document.body,{childList:true,subtree:true});
+show();
+})();
+</script>
 </body>
 </html>
