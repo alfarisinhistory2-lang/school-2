@@ -863,3 +863,20 @@ show();
 @keyframes fl{to{transform:translateY(10px)}}
 main::after{content:"";display:block;height:110px;margin-top:18px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 110'><path d='M25 80h70v14H25z' fill='%234aa8ff'/><path d='M32 66h60v14H32z' fill='%2335b36b'/><path d='M20 94h78v14H20z' fill='%23ff6a2b'/><circle cx='150' cy='58' r='30' fill='%234aa8ff'/><path d='M132 42q22-6 20 10t-20 14zM164 58q18 0 8 18q-14 6-8-18z' fill='%2335b36b'/><path d='M150 88v14M132 104h36' stroke='%23ffd977' stroke-width='5'/><path d='M225 70q22-14 28 8q-2 30-18 28q-6-5-12 0q-18 2-20-28q6-22 22-8z' fill='%23e0455a'/><path d='M225 68q0-14 12-18' fill='none' stroke='%2335b36b' stroke-width='4'/><path d='M295 72h40l-5 36h-30z' fill='%23ff8a4a'/><path d='M303 72V35M316 72V25M328 72V42' stroke='%23ffd977' stroke-width='7'/></svg>") center/contain no-repeat}
 </style>
+<script>
+(function(){
+  var w=document.querySelector("#wel .wf1");
+  if(!w||document.getElementById("feats"))return;
+  var d=document.createElement("div");d.id="feats";
+  d.style.cssText="display:flex;gap:8px;margin:18px 0 6px";
+  d.innerHTML=[["🎬","دروس مبسطة"],["📝","مراجعات واختبارات"],["👨‍🏫","اختر معلمك"]].map(function(x){
+    return '<div style="flex:1;background:#ffffff0f;border-radius:16px;padding:12px 4px;font-size:13px;font-weight:700"><div style="font-size:28px">'+x[0]+'</div>'+x[1]+'</div>';
+  }).join("");
+  var j=document.createElement("a");
+  j.textContent="هل أنت معلم؟ انضم إلينا";
+  j.style.cssText="display:block;color:#ffd977;font-weight:700";
+  j.onclick=function(){enter("join")};
+  w.querySelector("button").after(d);
+  w.appendChild(j);
+})();
+</script>
