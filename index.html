@@ -840,3 +840,21 @@ draw();
 #wel .wbox.t .wp2,#wel .wbox.t .wf2{display:block}
 }
 </style>
+<script>
+(function(){
+function box(e,t,d){return '<div style="display:flex;gap:12px;align-items:center;padding:8px 0"><span style="font-size:28px">'+e+'</span><div><b>'+t+'</b><div class="mu">'+d+'</div></div></div>'}
+function show(){
+  var a=document.getElementById("app");
+  if(!window.S||S.tab!="teachers"||!S.pt||!a||document.getElementById("howto"))return;
+  var d=document.createElement("div");d.id="howto";
+  d.innerHTML='<h2>كيف ستتعلم معي</h2><div class="card">'+box("🎬","1. شاهد","شرح الدرس بأسلوب مبسط")+box("✏️","2. تدرّب","أسئلة وورقة عمل")+box("✅","3. اختبر نفسك","اعرف نقاط ضعفك")+box("💬","4. اسأل","تواصل مع معلمك")+'</div><h2>ماذا ستحصل عند الاشتراك</h2><div class="card">'+box("📚","دروس مرتبة","حسب وحدات المقرر")+box("📄","مراجعات","ملخصات للطباعة")+box("📊","متابعة","معرفة مستوى تقدمك")+'<button style="width:100%;margin-top:8px">اشترك الآن</button></div>';
+  d.querySelector("button").onclick=function(){
+    var b=[].find.call(a.querySelectorAll("button"),function(x){return !d.contains(x)&&x.textContent.indexOf("اشترك")>-1});
+    if(b)b.scrollIntoView({behavior:"smooth",block:"center"});else alert("لا توجد مجموعة متاحة للاشتراك حالياً");
+  };
+  a.insertBefore(d,a.querySelector(":scope>h2"));
+}
+new MutationObserver(show).observe(document.body,{childList:true,subtree:true});
+show();
+})();
+</script>
