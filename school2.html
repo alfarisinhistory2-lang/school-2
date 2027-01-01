@@ -1584,5 +1584,41 @@ new MutationObserver(show).observe(document.body,{childList:true,subtree:true});
 show();
 })();
 </script>
+  <style>
+.tch-row{display:flex!important;gap:14px;overflow-x:auto;padding:12px 6px!important;scrollbar-width:none}
+.tch-row>*{flex:0 0 88px!important;width:88px!important;min-width:0!important;padding:0!important;text-align:center}
+.tch-row>*>:first-child{width:68px!important;height:68px!important;font-size:30px!important;margin:0 auto 8px!important;display:flex!important;align-items:center;justify-content:center;border-radius:50%;object-fit:cover}
+.tch-row>*>:not(:first-child){font-size:11.5px!important;line-height:1.5;margin:0!important}
+</style>
+<script>
+(function(){
+  function fix(){
+    document.querySelectorAll('h2,h3').forEach(function(h){
+      if(h.textContent.trim()==='معلمونا' && h.nextElementSibling)
+        h.nextElementSibling.classList.add('tch-row');
+    });
+  }
+  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+  fix();
+})();
+</script>
+  <style>
+.tch-row{display:flex!important;gap:14px;overflow-x:auto;padding:12px 6px!important;scrollbar-width:none}
+.tch-row>*{flex:0 0 88px!important;width:88px!important;min-width:0!important;padding:0!important;text-align:center}
+.tch-row>*>:first-child{width:68px!important;height:68px!important;font-size:30px!important;margin:0 auto 8px!important;display:flex!important;align-items:center;justify-content:center;border-radius:50%;object-fit:cover}
+.tch-row>*>:not(:first-child){font-size:11.5px!important;line-height:1.5;margin:0!important}
+</style>
+<script>
+(function(){
+  function fix(){
+    document.querySelectorAll('h2,h3').forEach(function(h){
+      if(h.textContent.trim()==='معلمونا' && h.nextElementSibling)
+        h.nextElementSibling.classList.add('tch-row');
+    });
+  }
+  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+  fix();
+})();
+</script>
 </body>
 </html>
