@@ -1569,6 +1569,7 @@ function teacherCard(x){return new Promise(function(done){
   g.fillStyle="#fff";g.font="bold 38px Cairo,Tahoma,sans-serif";g.fillText((/^أ[./]/.test(x.name)?"":"أ. ")+x.name,480,195,440);g.font="32px Cairo,Tahoma,sans-serif";g.fillText(x.sub+" • "+stn(x.st),480,250,440);
   done(c.toDataURL("image/jpeg",.8))}
  if(!x.ph){draw();return}var im=new Image();im.onload=function(){draw(im)};im.onerror=function(){draw()};im.src=x.ph})}
+window.teacherCard=teacherCard;
 window.adPaid=function(id){var a=ad(id),p=P()[id]||(P()[id]={price:0});
  if(!confirm("هل وصل المبلغ فعلاً إلى حسابك؟"))return;
  a.exp=Math.max(Date.now(),a.paid?a.exp||0:0)+a.days*864e5;a.paid=true;a.on=true;save();render();alert("تم التفعيل. اضغط «نشر» ليظهر للجميع")};
@@ -1577,6 +1578,26 @@ adGo=function(id){var a=ad(id);if(a&&a.tid&&T(a.tid)){openP(a.tid);return}oGo(id
 render=function(){expire();oR()};
 })();
 
+</script>
+<script>
+/* زر الحملة الإعلانية في تطبيق المعلم */
+(function(){
+function add(){
+ var a=document.getElementById("app");
+ if(!a||!tmode()||S.tab!="t_home"||document.getElementById("camp"))return;
+ var d=document.createElement("div");d.id="camp";
+ d.innerHTML='<button style="width:100%;margin:6px 0 10px;padding:14px">📢 حملة إعلانية</button><div class="card" style="display:none"><img id="cpv" alt="معاينة البانر" style="width:100%;border-radius:14px;margin-bottom:8px"><select id="cpd"><option value="7">7 أيام</option><option value="14">14 يوماً</option><option value="30">30 يوماً</option></select><input id="cpr" placeholder="رقم عملية بنكك (إن دفعت)"><button class="pk" style="width:100%">إرسال الطلب للمشرف عبر واتساب</button><p class="mu" style="margin-top:8px">يظهر البانر في الرئيسية بعد تأكيد المشرف للدفع. اسأله عن السعر والحساب.</p></div>';
+ var b=d.querySelectorAll("button"),box=d.querySelector(".card");
+ b[0].onclick=function(){var open=box.style.display=="none";box.style.display=open?"block":"none";
+  if(open)teacherCard(T(S.me.id)).then(function(u){d.querySelector("#cpv").src=u})};
+ b[1].onclick=function(){var t=T(S.me.id),n=String(S.adminPhone).replace(/\D/g,"").replace(/^0/,"249"),r=d.querySelector("#cpr").value.trim();
+  var m="طلب حملة إعلانية\nالمعلم: "+t.name+"\nالمادة: "+t.sub+" • "+stn(t.st)+"\nالمدة: "+d.querySelector("#cpd").value+" يوماً"+(r?"\nرقم عملية بنكك: "+r:"");
+  var url="https://wa.me/"+n+"?text="+encodeURIComponent(m);if(!window.open(url,"_blank"))location.href=url};
+ a.prepend(d);
+}
+new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
+add();
+})();
 </script>
 </body>
 </html>
