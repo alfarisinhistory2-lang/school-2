@@ -1620,5 +1620,17 @@ show();
   fix();
 })();
 </script>
+  <script>
+(function(){
+  var old=window.render;
+  window.render=function(){
+    old();
+    if(tmode()&&S.tab=="t_home")
+      document.getElementById("app").insertAdjacentHTML("afterbegin",
+        '<button style="width:100%;padding:14px;margin-top:8px" onclick="location.href=\'teacher-tools.html\'">🧰 أدوات المعلم الجاهزة</button>');
+  };
+  render();
+})();
+</script>
 </body>
 </html>
