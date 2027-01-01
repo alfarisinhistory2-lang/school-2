@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أدوات المعلم - school</title>
+<style>
+:root{--bg:#0d0d12;--card:#181822;--ac:#ff6a2b;--tx:#f4f4f8;--mu:#a3a3b5}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:Tahoma,Arial,sans-serif;padding:14px;max-width:640px;margin:auto;line-height:1.7}
+h1{font-size:20px;margin-bottom:10px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button,input,textarea{font:inherit;border-radius:12px;border:1.5px solid var(--ac);background:var(--card);color:var(--tx);padding:11px}
+button{cursor:pointer}button.on,.go{background:var(--ac);color:#fff}
+input,textarea{width:100%;margin-top:8px}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.row>*{flex:1}
+.box{background:var(--card);border-radius:14px;padding:14px;margin-top:12px}
+.mu{color:var(--mu);font-size:13px}
+.slide{min-height:240px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;border:2px solid var(--ac)}
+.root{background:var(--ac);color:#fff;border-radius:30px;padding:10px 18px;display:inline-block}
+.br{border-right:3px solid var(--ac);margin-right:22px;padding-top:10px}
+.br div{border-bottom:3px solid var(--ac);padding:2px 12px;margin-bottom:8px}
+.paper{background:#fff;color:#000}.paper li{margin:14px 20px 0 0}.line{border-bottom:1px dotted #555;height:32px}
+@media print{body{background:#fff;padding:0}.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<div class="noprint">
+<h1>أدوات المعلم</h1>
+<div class="g" id="tabs"></div>
+<input id="title" placeholder="عنوان الدرس">
+<textarea id="text" rows="7"></textarea>
+<div class="mu" id="help"></div>
+<div class="row"><button class="go" id="make">إنشاء</button><button id="save">حفظ</button></div>
+<div class="mu" id="msg" role="status"></div>
+<div id="saved" class="row"></div>
+</div>
+<div id="out"></div>
+<script>
+var T={exam:["📄 امتحان ورقي","اكتب كل سؤال في سطر."],slides:["🖥️ عرض شرائح","اكتب كل شريحة في سطر."],map:["🧩 خريطة ذهنية","اكتب كل فرع في سطر."],game:["🎮 لعبة الأسئلة","اكتب في كل سطر: السؤال = الإجابة (سطران على الأقل بإجابتين مختلفتين)."]};
+var cur="exam",list=[],KEY="school_tools";
+try{list=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+function $(i){return document.getElementById(i)}
+function el(tag,txt,cls,parent){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(parent)parent.appendChild(e);return e}
+function lines(){return $("text").value.split("\n").map(function(s){return s.trim()}).filter(Boolean)}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(list));return true}catch(e){return false}}
+function say(m){$("msg").textContent=m}
+function pick(k){cur=k;$("out").textContent="";say("");$("help").textContent=T[k][1];$("text").placeholder=T[k][1];
+$("tabs").textContent="";Object.keys(T).forEach(function(n){el("button",T[n][0],n==k?"on":"",$("tabs")).onclick=function(){pick(n)}})}
+function showSaved(){$("saved").textContent="";list.forEach(function(w,i){var b=el("button",T[w.k][0]+": "+w.t,"",$("saved"));b.onclick=function(){pick(w.k);$("title").value=w.t;$("text").value=w.x;make()};
+el("button","حذف "+w.t,"",$("saved")).onclick=function(){if(b.dataset.ok){list.splice(i,1);store();showSaved()}else{b.dataset.ok=1;say("اضغط حذف مرة ثانية للتأكيد")}}})}
+function make(){var L=lines(),title=$("title").value.trim()||"درس بدون عنوان",o=$("out");o.textContent="";say("");
+if(!L.length){say("اكتب المحتوى أولاً");return}
+if(cur=="exam"){var p=el("div",null,"box paper",o);el("h2",title,"",p);el("div","اسم الطالب: ....................   الصف: ..........","",p);var ol=el("ol",null,"",p);
+L.forEach(function(q){var li=el("li",q,"",ol);el("div",null,"line",li);el("div",null,"line",li)});
+el("button","طباعة أو حفظ PDF","go noprint",o).onclick=function(){window.print()}}
+if(cur=="slides"){var all=[title].concat(L),n=0,s=el("div",null,"box slide",o),c=el("div",null,"mu",o),r=el("div",null,"row",o);
+var show=function(){s.textContent=all[n];c.textContent=(n+1)+" من "+all.length};
+el("button","السابق","",r).onclick=function(){n=Math.max(0,n-1);show()};el("button","التالي","go",r).onclick=function(){n=Math.min(all.length-1,n+1);show()};show()}
+if(cur=="map"){var m=el("div",null,"box",o);el("div",title,"root",m);var br=el("div",null,"br",m);L.forEach(function(x){el("div",x,"",br)})}
+if(cur=="game")game(L,o)}
+function mix(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function game(L,o){var Q=L.map(function(l){var i=l.indexOf("=");return i<0?null:{q:l.slice(0,i).trim(),a:l.slice(i+1).trim()}}).filter(function(x){return x&&x.q&&x.a});
+var A=Array.from(new Set(Q.map(function(x){return x.a})));
+if(Q.length<L.length||A.length<2){say("كل سطر بالشكل: السؤال = الإجابة، وبإجابتين مختلفتين على الأقل");return}
+mix(Q);var n=0,score=0,b=el("div",null,"box",o);
+function ask(){b.textContent="";if(n==Q.length){el("h2","نتيجتك "+score+" من "+Q.length,"",b);el("button","العب مرة أخرى","go",b).onclick=make;return}
+var q=Q[n],opts=mix([q.a].concat(mix(A.filter(function(a){return a!=q.a})).slice(0,3)));el("h2",q.q,"",b);var done=false;
+opts.forEach(function(a){var r=el("div",null,"row",b),btn=el("button",a,"",r);btn.onclick=function(){if(done)return;done=true;var ok=a==q.a;if(ok)score++;
+el("p",ok?"✅ إجابة صحيحة":"❌ الإجابة الصحيحة: "+q.a,"",b);el("button","التالي","go",b).onclick=function(){n++;ask()}}})}
+ask()}
+$("make").onclick=make;
+$("save").onclick=function(){if(!lines().length){say("اكتب المحتوى أولاً");return}
+var w={k:cur,t:$("title").value.trim()||"درس بدون عنوان",x:$("text").value};
+var i=list.findIndex(function(v){return v.k==w.k&&v.t==w.t});if(i<0)list.push(w);else list[i]=w;
+var ok=store();showSaved();say(ok?"تم الحفظ على هذا الهاتف":"تعذّر الحفظ في هذا المتصفح")};
+pick("exam");showSaved();
+</script>
+</body>
+</html>
