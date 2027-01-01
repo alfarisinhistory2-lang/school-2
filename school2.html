@@ -1546,7 +1546,7 @@ function P(){if(!S.adPay)S.adPay={};return S.adPay}
 function ad(id){return S.ads.find(function(a){return a.id==id})}
 function expire(){var c=false;S.ads.forEach(function(a){if(a.on&&a.exp&&a.exp<Date.now()){a.on=false;c=true}});if(c)save()}
 adminAd=function(){
- var f='<select id="ad_t"><option value="">بدون ربط بمعلم</option>'+S.teachers.map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join("")+'</select><select id="ad_d"><option value="7">7 أيام</option><option value="14">14 يوماً</option><option value="30">30 يوماً</option></select><input id="ad_p" type="number" placeholder="قيمة الإعلان (جنيه)"><input id="ad_r" placeholder="رقم عملية بنكك (إن دُفع)">';
+ var f='<select id="ad_t"><option value="">اختر معلماً (بدون صورة يُصمَّم البانر تلقائياً)</option>'+S.teachers.map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join("")+'</select><select id="ad_d"><option value="7">7 أيام</option><option value="14">14 يوماً</option><option value="30">30 يوماً</option></select><input id="ad_p" type="number" placeholder="قيمة الإعلان (جنيه)"><input id="ad_r" placeholder="رقم عملية بنكك (إن دُفع)">';
  var ids=S.ads.filter(function(a){return a.days}),rev=0,w=0,on=0;
  ids.forEach(function(a){var p=P()[a.id]||{};if(a.paid){rev+=p.price||0;if(a.on)on++}else w++});
  var list=ids.map(function(a){var p=P()[a.id]||{},st=!a.paid?"بانتظار الدفع":a.exp<Date.now()?"منتهية":a.on?"تعمل حتى "+fd(a.exp):"متوقفة";
@@ -1555,9 +1555,20 @@ adminAd=function(){
   oA().replace(/<button[^>]*onclick="addAd\(\)"/,function(m){return f+m})+'<h2>الحملات</h2>'+(list||'<div class="card mu">لا توجد حملات بعد</div>')};
 addAd=async function(){
  var t=val("ad_t"),d=+val("ad_d")||7,p=+val("ad_p")||0,r=val("ad_r"),old=S.ads.map(function(a){return a.id});
+ if(t&&!AD_IMG&&!AD_VID)AD_IMG=await teacherCard(T(+t));
  await oAdd();
  var a=S.ads.find(function(x){return old.indexOf(x.id)<0});if(!a)return;
  a.days=d;a.paid=false;a.on=false;if(t)a.tid=+t;P()[a.id]={price:p,ref:r,total:0};save();render()};
+function teacherCard(x){return new Promise(function(done){
+ var c=document.createElement("canvas");c.width=800;c.height=350;var g=c.getContext("2d");
+ function draw(im){var b=g.createLinearGradient(0,0,800,350);b.addColorStop(0,"#ff8a4a");b.addColorStop(1,"#8a2c0e");g.fillStyle=b;g.fillRect(0,0,800,350);
+  g.save();g.beginPath();g.arc(640,175,120,0,7);g.fillStyle="#1d1d29";g.fill();g.clip();
+  if(im){var k=Math.max(240/im.width,240/im.height);g.drawImage(im,640-im.width*k/2,175-im.height*k/2,im.width*k,im.height*k)}
+  else{g.font="110px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("👨‍🏫",640,180)}g.restore();
+  g.direction="rtl";g.textAlign="right";g.textBaseline="alphabetic";g.fillStyle="#ffd977";g.font="bold 54px Cairo,Tahoma,sans-serif";g.fillText(x.app||x.name,480,130,440);
+  g.fillStyle="#fff";g.font="bold 38px Cairo,Tahoma,sans-serif";g.fillText((/^أ[./]/.test(x.name)?"":"أ. ")+x.name,480,195,440);g.font="32px Cairo,Tahoma,sans-serif";g.fillText(x.sub+" • "+stn(x.st),480,250,440);
+  done(c.toDataURL("image/jpeg",.8))}
+ if(!x.ph){draw();return}var im=new Image();im.onload=function(){draw(im)};im.onerror=function(){draw()};im.src=x.ph})}
 window.adPaid=function(id){var a=ad(id),p=P()[id]||(P()[id]={price:0});
  if(!confirm("هل وصل المبلغ فعلاً إلى حسابك؟"))return;
  a.exp=Math.max(Date.now(),a.paid?a.exp||0:0)+a.days*864e5;a.paid=true;a.on=true;save();render();alert("تم التفعيل. اضغط «نشر» ليظهر للجميع")};
@@ -1566,71 +1577,6 @@ adGo=function(id){var a=ad(id);if(a&&a.tid&&T(a.tid)){openP(a.tid);return}oGo(id
 render=function(){expire();oR()};
 })();
 
-</script>
-<script>
-/* شريط معلمونا */
-(function(){
-function show(){
- var a=document.getElementById("app");
- if(!a||S.tab!="home"||S.sub||S.les||document.getElementById("tstrip"))return;
- var ts=(S.teachers||[]).filter(function(t){return t.on!==false});
- if(!ts.length)return;
- var d=document.createElement("div");d.id="tstrip";
- d.innerHTML='<h2>معلمونا</h2><div style="display:flex;gap:14px;overflow-x:auto;padding:8px 4px 14px">'+ts.map(function(t){return '<div data-id="'+t.id+'" style="flex:0 0 104px;text-align:center;cursor:pointer">'+av(t,88)+'<b style="display:block;margin-top:8px;font-size:13px">'+esc(t.name)+'</b><div class="mu">'+esc(t.sub)+'</div></div>'}).join("")+'</div>';
- d.onclick=function(e){var c=e.target.closest("[data-id]");if(c){openP(+c.dataset.id);scrollTo(0,0)}};
- a.prepend(d);
-}
-new MutationObserver(show).observe(document.body,{childList:true,subtree:true});
-show();
-})();
-</script>
-  <style>
-.tch-row{display:flex!important;gap:14px;overflow-x:auto;padding:12px 6px!important;scrollbar-width:none}
-.tch-row>*{flex:0 0 88px!important;width:88px!important;min-width:0!important;padding:0!important;text-align:center}
-.tch-row>*>:first-child{width:68px!important;height:68px!important;font-size:30px!important;margin:0 auto 8px!important;display:flex!important;align-items:center;justify-content:center;border-radius:50%;object-fit:cover}
-.tch-row>*>:not(:first-child){font-size:11.5px!important;line-height:1.5;margin:0!important}
-</style>
-<script>
-(function(){
-  function fix(){
-    document.querySelectorAll('h2,h3').forEach(function(h){
-      if(h.textContent.trim()==='معلمونا' && h.nextElementSibling)
-        h.nextElementSibling.classList.add('tch-row');
-    });
-  }
-  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
-  fix();
-})();
-</script>
-  <style>
-.tch-row{display:flex!important;gap:14px;overflow-x:auto;padding:12px 6px!important;scrollbar-width:none}
-.tch-row>*{flex:0 0 88px!important;width:88px!important;min-width:0!important;padding:0!important;text-align:center}
-.tch-row>*>:first-child{width:68px!important;height:68px!important;font-size:30px!important;margin:0 auto 8px!important;display:flex!important;align-items:center;justify-content:center;border-radius:50%;object-fit:cover}
-.tch-row>*>:not(:first-child){font-size:11.5px!important;line-height:1.5;margin:0!important}
-</style>
-<script>
-(function(){
-  function fix(){
-    document.querySelectorAll('h2,h3').forEach(function(h){
-      if(h.textContent.trim()==='معلمونا' && h.nextElementSibling)
-        h.nextElementSibling.classList.add('tch-row');
-    });
-  }
-  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
-  fix();
-})();
-</script>
-  <script>
-(function(){
-  var old=window.render;
-  window.render=function(){
-    old();
-    if(tmode()&&S.tab=="t_home")
-      document.getElementById("app").insertAdjacentHTML("afterbegin",
-        '<button style="width:100%;padding:14px;margin-top:8px" onclick="location.href=\'teacher-tools.html\'">🧰 أدوات المعلم الجاهزة</button>');
-  };
-  render();
-})();
 </script>
 </body>
 </html>
